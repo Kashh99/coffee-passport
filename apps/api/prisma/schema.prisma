@@ -1,0 +1,154 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ─── Users ──────────────────────────────────────────
+
+model User {
+  id            String    @id @default(cuid())
+  email         String    @unique
+  username      String    @unique
+  displayName   String
+  avatarUrl     String?
+  bio           String?
+  passwordHash  String?
+  googleId      String?   @unique
+  appleId       String?   @unique
+  city          String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  // Relations
+  coffeeEntries CoffeeEntry[]
+  rankings      Ranking[]
+  followers     Follow[]       @relation("following")
+  following     Follow[]       @relation("follower")
+  feedItems     FeedItem[]
+
+  @@map("users")
+}
+
+model Follow {
+  id          String   @id @default(cuid())
+  followerId  String
+  followingId String
+  createdAt   DateTime @default(now())
+
+  follower  User @relation("follower", fields: [followerId], references: [id])
+  following User @relation("following", fields: [followingId], references: [id])
+
+  @@unique([followerId, followingId])
+  @@map("follows")
+}
+
+// ─── Coffee Data ────────────────────────────────────
+
+model Cafe {
+  id            String   @id @default(cuid())
+  name          String
+  googlePlaceId String?  @unique
+  address       String?
+  city          String?
+  latitude      Float?
+  longitude     Float?
+  imageUrl      String?
+  createdAt     DateTime @default(now())
+
+  coffeeEntries CoffeeEntry[]
+
+  @@map("cafes")
+}
+
+model Roaster {
+  id        String   @id @default(cuid())
+  name      String
+  website   String?
+  city      String?
+  country   String?
+  createdAt DateTime @default(now())
+
+  beans Bean[]
+
+  @@map("roasters")
+}
+
+model Bean {
+  id            String   @id @default(cuid())
+  name          String
+  roasterId     String?
+  origin        String?
+  region        String?
+  process       String?  // washed, natural, honey
+  roastLevel    String?  // light, medium, dark
+  flavorNotes   String[] // ["chocolate", "citrus", "berry"]
+  variety       String?  // bourbon, typica, gesha
+  createdAt     DateTime @default(now())
+
+  roaster       Roaster? @relation(fields: [roasterId], references: [id])
+  coffeeEntries CoffeeEntry[]
+
+  @@map("beans")
+}
+
+// ─── User Entries ───────────────────────────────────
+
+model CoffeeEntry {
+  id          String   @id @default(cuid())
+  userId      String
+  cafeId      String?
+  beanId      String?
+  notes       String?
+  photoUrl    String?
+  brewMethod  String?  // espresso, pourover, aeropress, etc.
+  rating      Float?   // calculated from Elo ranking
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  user User  @relation(fields: [userId], references: [id])
+  cafe Cafe? @relation(fields: [cafeId], references: [id])
+  bean Bean? @relation(fields: [beanId], references: [id])
+
+  rankingsA Ranking[] @relation("entryA")
+  rankingsB Ranking[] @relation("entryB")
+  feedItems FeedItem[]
+
+  @@map("coffee_entries")
+}
+
+// ─── Elo Ranking System ─────────────────────────────
+
+model Ranking {
+  id        String   @id @default(cuid())
+  userId    String
+  entryAId  String
+  entryBId  String
+  winnerId  String   // which entry won the comparison
+  createdAt DateTime @default(now())
+
+  user   User        @relation(fields: [userId], references: [id])
+  entryA CoffeeEntry @relation("entryA", fields: [entryAId], references: [id])
+  entryB CoffeeEntry @relation("entryB", fields: [entryBId], references: [id])
+
+  @@map("rankings")
+}
+
+// ─── Activity Feed ──────────────────────────────────
+
+model FeedItem {
+  id            String   @id @default(cuid())
+  userId        String
+  type          String   // "new_entry", "new_ranking", "achievement"
+  coffeeEntryId String?
+  metadata      Json?    // flexible data for different feed types
+  createdAt     DateTime @default(now())
+
+  user        User         @relation(fields: [userId], references: [id])
+  coffeeEntry CoffeeEntry? @relation(fields: [coffeeEntryId], references: [id])
+
+  @@map("feed_items")
+}

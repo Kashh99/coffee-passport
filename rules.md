@@ -19,9 +19,10 @@ This document outlines the guidelines and best practices for contributing to the
 
 ### Language & Frameworks
 
-- Frontend: React Native with TypeScript
-- Backend: Go (Golang)
-- Styling: Use StyleSheet in React Native or styled-components (if used)
+- Frontend: React Native with TypeScript (Expo)
+- Backend: Node.js with Express and TypeScript
+- Database: PostgreSQL with Prisma ORM
+- Styling: Use StyleSheet in React Native or NativeWind (Tailwind for RN)
 
 ### Naming Conventions
 
@@ -41,8 +42,10 @@ This document outlines the guidelines and best practices for contributing to the
 
 - Follow the format: `<type>(<scope>): <subject>`
   
-  Example:
-  
+  Examples:
+  - `feat(auth): add Google OAuth login`
+  - `fix(ranking): correct Elo calculation overflow`
+  - `docs(readme): update setup instructions`
 
 - Use meaningful messages that explain the why, not just the what.
 
@@ -62,12 +65,13 @@ This document outlines the guidelines and best practices for contributing to the
 - Write unit tests for critical logic (e.g., coffee log creation, recommendation logic).
 - Manual testing instructions should be included in the PR for UI changes.
 - Use testing libraries compatible with React Native (e.g., Jest, React Native Testing Library).
+- Backend: use Jest + Supertest for API route testing.
 
 ---
 
 ## Collaboration
 
-- Use Cursor’s live collaboration features to pair program for complex features.
+- Use Cursor's live collaboration features to pair program for complex features.
 - Avoid working on conflicting parts simultaneously.
 - Use comments for explanations or clarifications in code.
 
@@ -78,8 +82,8 @@ This document outlines the guidelines and best practices for contributing to the
 - Development environment variables should be declared in `.env.example`.
 - Never commit secrets or private API keys.
 - Follow the structured branching strategy for deployments:
-- `main` = production-ready
-- `develop` = integrated features for staging/testing
+  - `main` = production-ready
+  - `develop` = integrated features for staging/testing
 
 ---
 
@@ -110,8 +114,10 @@ This document outlines the guidelines and best practices for contributing to the
 ## Resources
 
 - [React Native Docs](https://reactnative.dev/docs/getting-started)
+- [Expo Docs](https://docs.expo.dev/)
 - [TypeScript Handbook](https://www.typescriptlang.org/docs/)
-- [Go Documentation](https://go.dev/doc/)
+- [Express.js Guide](https://expressjs.com/en/guide/routing.html)
+- [Prisma Docs](https://www.prisma.io/docs)
 - [Cursor Collaboration Guide](https://www.cursor.so/docs)
 
 ---
